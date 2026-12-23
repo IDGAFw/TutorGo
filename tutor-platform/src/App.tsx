@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { 
-  Search, Play, ChevronDown, CheckCircle2, 
+  Search, CheckCircle2, 
   ArrowRight, Sigma, Globe, BookText, Atom, Star, 
   SearchCheck, CalendarDays, Video 
 } from 'lucide-react';
@@ -50,13 +50,13 @@ const App: React.FC = () => {
       <SiteHeader activePage="home" />
 
       {/* 1. HERO SECTION */}
-      <main className="max-w-7xl mx-auto px-8 pt-16 pb-20 flex flex-col md:flex-row items-center justify-between gap-12">
+      <main className="max-w-7xl mx-auto px-5 pt-8 pb-12 sm:px-8 sm:pt-12 md:pt-16 md:pb-20 flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12">
         <motion.div className="md:w-1/2" variants={staggerScroll} initial="hidden" animate="visible">
           <motion.p variants={fadeUpScroll} className="text-blue-600 text-xs font-bold uppercase tracking-wider mb-4 bg-blue-50 inline-block px-3 py-1 rounded-md">
             Знания, которые меняют всё
           </motion.p>
           
-          <motion.h1 variants={fadeUpScroll} className="text-5xl md:text-[3.5rem] font-extrabold leading-tight mb-6 text-gray-900">
+          <motion.h1 variants={fadeUpScroll} className="text-4xl sm:text-5xl md:text-[3.5rem] font-extrabold leading-tight mb-4 sm:mb-6 text-gray-900">
             Ваш человек.<br />
             Ваш путь к <span className="text-blue-600">знаниям.</span>
           </motion.h1>
@@ -65,13 +65,13 @@ const App: React.FC = () => {
             Найдите репетитора, с которым понятно и спокойно. От первого вопроса до поступления на грант.
           </motion.p>
 
-          <motion.div variants={fadeUpScroll} className="flex items-center gap-3 text-sm text-gray-600 mb-10">
+          <motion.div variants={fadeUpScroll} className="flex items-center gap-3 text-sm text-gray-600 mb-6 sm:mb-10">
             <CheckCircle2 className="w-6 h-6 text-green-500 flex-shrink-0" />
             <span><strong className="text-gray-900">Репетиторы с проверкой документов</strong><br/><span className="text-gray-400">Отзывы оставляют только ученики, прошедшие занятие.</span></span>
           </motion.div>
 
           {/* Строка поиска */}
-          <motion.form action="/tutors" method="get" variants={fadeUpScroll} className="bg-white p-2 rounded-2xl shadow-xl shadow-blue-900/5 flex flex-col md:flex-row items-center gap-4 border border-gray-100 w-full max-w-2xl">
+          <motion.form action="/tutors" method="get" variants={fadeUpScroll} className="bg-white p-2 rounded-2xl shadow-xl shadow-blue-900/5 flex flex-col lg:flex-row items-center gap-2 lg:gap-4 border border-gray-100 w-full max-w-2xl">
             <div className="flex-1 flex items-center gap-3 pl-4 w-full border-b md:border-b-0 md:border-r border-gray-100 pb-2 md:pb-0">
               <Search className="w-5 h-5 text-gray-400" />
               <div className="flex flex-col w-full">
@@ -80,13 +80,14 @@ const App: React.FC = () => {
               </div>
             </div>
             
-            <div className="flex-1 flex items-center justify-between px-4 w-full">
-              <div className="flex flex-col">
-                <span className="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Цель</span>
-                <span className="text-sm font-medium text-gray-900">Выберите цель занятий</span>
-              </div>
-              <ChevronDown className="w-4 h-4 text-gray-400" />
-            </div>
+            <label className="flex-1 flex flex-col px-4 py-1 w-full">
+              <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Формат</span>
+              <select name="format" defaultValue="" className="w-full bg-transparent py-1 text-sm font-medium text-gray-900 outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                <option value="">Любой формат</option>
+                <option value="online">Онлайн</option>
+                <option value="offline">Очно</option>
+              </select>
+            </label>
 
             <button type="submit" className="bg-blue-600 text-white px-6 py-3.5 rounded-xl text-sm font-medium hover:bg-blue-700 transition flex items-center gap-2 shadow-md w-full md:w-auto justify-center group">
               Найти репетитора
@@ -105,16 +106,16 @@ const App: React.FC = () => {
 
         <motion.div className="md:w-1/2 relative w-full max-w-md md:max-w-none" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, type: "spring" }}>
           <div className="absolute inset-0 bg-[#ffe8d6] rounded-[2rem] transform rotate-3 scale-105 -z-10 transition-transform hover:rotate-6 duration-500"></div>
-          <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=800" alt="Репетитор" className="rounded-[2rem] shadow-2xl w-full h-[400px] md:h-[500px] object-cover" />
+          <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=800" alt="Репетитор" className="rounded-[2rem] shadow-2xl w-full h-[260px] sm:h-[360px] md:h-[500px] object-cover" />
 
-          <motion.div className="absolute -bottom-6 -left-6 md:-left-12 bg-white p-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-4 w-72" animate={{ y: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}>
+          <motion.div className="absolute -bottom-4 left-3 md:-bottom-6 md:-left-12 bg-white p-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-4 w-72" animate={{ y: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}>
             <div>
               <p className="font-bold text-gray-900 text-sm">«У вас всё получится»</p>
               <p className="text-[10px] text-gray-500 mt-0.5">Мария — преподаватель математики</p>
             </div>
-            <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 transition flex-shrink-0">
-              <Play className="w-4 h-4 text-white ml-0.5" />
-            </div>
+            <a href="/tutors?subject=math" aria-label="Найти репетитора по математике" className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition flex-shrink-0">
+              <ArrowRight className="w-4 h-4 text-white" />
+            </a>
           </motion.div>
 
            <motion.div className="absolute top-8 -left-4 md:-left-8 bg-white p-3 rounded-xl shadow-lg font-bold text-blue-600 flex items-center gap-2 text-lg" animate={{ y: [0, 10, 0] }} transition={{ repeat: Infinity, duration: 5, ease: "easeInOut", delay: 1 }}>
@@ -125,21 +126,21 @@ const App: React.FC = () => {
       </main>
 
       {/* 2. SUBJECTS SECTION */}
-      <motion.section id="how-it-works" className="max-w-7xl mx-auto px-8 py-16" initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerScroll}>
-        <div className="flex justify-between items-end mb-8">
+      <motion.section id="how-it-works" className="max-w-7xl mx-auto px-5 py-10 sm:px-8 md:py-16" initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerScroll}>
+        <div className="flex flex-wrap justify-between items-end gap-3 mb-6 sm:mb-8">
           <motion.h2 variants={fadeUpScroll} className="text-3xl font-extrabold text-gray-900">Что будем изучать?</motion.h2>
           <motion.a variants={fadeUpScroll} href="/tutors" className="text-blue-600 font-medium text-sm flex items-center gap-1 hover:gap-2 transition-all">Все предметы <ArrowRight className="w-4 h-4" /></motion.a>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
           {[
             { title: "Математика", slug: "math", icon: <Sigma className="w-6 h-6 text-blue-600" />, bg: "bg-blue-50" },
             { title: "Английский язык", slug: "english", icon: <Globe className="w-6 h-6 text-orange-500" />, bg: "bg-orange-50" },
             { title: "Казахский язык", slug: "kazakh", icon: <BookText className="w-6 h-6 text-green-600" />, bg: "bg-green-50" },
             { title: "Физика", slug: "physics", icon: <Atom className="w-6 h-6 text-purple-600" />, bg: "bg-purple-50" }
           ].map((subj, i) => (
-            <motion.a key={i} href={`/tutors?subject=${subj.slug}`} variants={fadeUpScroll} className={`${subj.bg} block rounded-2xl p-6 cursor-pointer hover:-translate-y-1 transition-transform border border-transparent hover:border-white hover:shadow-lg`}>
-              <div className="mb-8">{subj.icon}</div>
+            <motion.a key={i} href={`/tutors?subject=${subj.slug}`} variants={fadeUpScroll} className={`${subj.bg} block rounded-2xl p-4 sm:p-6 cursor-pointer hover:-translate-y-1 transition-transform border border-transparent hover:border-white hover:shadow-lg`}>
+              <div className="mb-4 sm:mb-8">{subj.icon}</div>
               <h3 className="font-bold text-gray-900 mb-1">{subj.title}</h3>
               <p className="text-xs text-gray-500">Найти репетитора</p>
             </motion.a>
@@ -148,7 +149,7 @@ const App: React.FC = () => {
       </motion.section>
 
       {/* 3. TUTORS SECTION */}
-      <motion.section className="max-w-7xl mx-auto px-8 py-16" initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerScroll}>
+      <motion.section className="max-w-7xl mx-auto px-5 py-10 sm:px-8 md:py-16" initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerScroll}>
         <motion.div variants={fadeUpScroll} className="mb-10">
           <h2 className="text-3xl font-extrabold text-gray-900 mb-2">С ними хочется учиться</h2>
           <p className="text-gray-500">Знакомьтесь с преподавателями, которым доверяют ученики.</p>
@@ -190,7 +191,7 @@ const App: React.FC = () => {
       </motion.section>
 
       {/* 4. HOW IT WORKS SECTION */}
-      <motion.section className="max-w-7xl mx-auto px-8 py-16" initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerScroll}>
+      <motion.section className="max-w-7xl mx-auto px-5 py-10 sm:px-8 md:py-16" initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerScroll}>
         <motion.h2 variants={fadeUpScroll} className="text-3xl font-extrabold text-gray-900 mb-12">От «не понимаю» до «я могу»</motion.h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
@@ -214,7 +215,7 @@ const App: React.FC = () => {
       </motion.section>
 
       {/* 5. CTA SECTION */}
-      <motion.section className="max-w-7xl mx-auto px-8 py-16" initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerScroll}>
+      <motion.section className="max-w-7xl mx-auto px-5 py-10 sm:px-8 md:py-16" initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerScroll}>
         <motion.div variants={fadeUpScroll} className="bg-[#1e293b] rounded-3xl p-10 md:p-16 flex flex-col md:flex-row items-center justify-between gap-8 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -mr-10 -mt-10"></div>
           

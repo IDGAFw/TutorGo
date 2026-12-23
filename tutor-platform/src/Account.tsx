@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, formatDateTime, money, openProtectedFile, useApi, useSession, type Booking, type Subject, type User } from './api';
 import SiteHeader from './SiteHeader';
-import { Badge, btnGhost, btnPrimary, Card, Empty, ErrorNote, inputCls } from './ui';
+import { Avatar, Badge, btnGhost, btnPrimary, Card, Empty, ErrorNote, inputCls } from './ui';
 
 type Notification = { id: string; type: string; isRead: boolean; createdAt: string };
 
@@ -339,10 +339,16 @@ export default function Account() {
     <div className="min-h-screen bg-[#f5f7fc] text-slate-800">
       <SiteHeader />
       <main className="mx-auto max-w-4xl space-y-5 px-5 pb-12 pt-8 sm:px-8">
-        <div>
-          <h1 className="text-2xl font-bold">Здравствуйте, {user.fullName}</h1>
-          <p className="mt-1 text-sm text-slate-500">{{ student: 'Аккаунт ученика', tutor: 'Аккаунт репетитора', admin: 'Администратор' }[user.role]} · {user.email}</p>
-        </div>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="flex items-center gap-4">
+            <Avatar name={user.fullName} size="h-16 w-16 text-xl sm:h-20 sm:w-20 sm:text-2xl" />
+            <div className="min-w-0">
+              <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">{{ student: 'Ученик', tutor: 'Репетитор', admin: 'Администратор' }[user.role]}</span>
+              <h1 className="mt-1 break-words text-xl font-bold sm:text-2xl">{user.fullName}</h1>
+              <p className="mt-1 break-all text-sm text-slate-500">{user.email}</p>
+            </div>
+          </div>
+        </section>
         <Notifications tick={tick} />
         {user.role === 'student' && <Bookings role="student" tick={tick} onChange={bump} />}
         {user.role === 'tutor' && (

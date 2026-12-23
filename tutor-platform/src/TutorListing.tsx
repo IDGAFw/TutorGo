@@ -21,7 +21,10 @@ function TutorListing() {
   const initialSubject = new URLSearchParams(window.location.search).get('subject') ?? '';
   const subjects = useApi<Subject[]>('/subjects');
   const [subject, setSubject] = useState(initialSubject);
-  const [format, setFormat] = useState('');
+  const [format, setFormat] = useState(() => {
+    const value = new URLSearchParams(window.location.search).get('format');
+    return value === 'online' || value === 'offline' ? value : '';
+  });
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [minRating, setMinRating] = useState('');
@@ -73,9 +76,21 @@ function TutorListing() {
   };
 
   const reset = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('subject');
+    url.searchParams.delete('format');
+    window.history.replaceState(null, '', url);
     setSubject(''); setFormat(''); setMinPrice(''); setMaxPrice(''); setMinRating(''); setVerifiedOnly(false); setAvailableOn(''); setFavoritesOnly(false); setPage(1);
   };
   const upd = <T,>(set: (v: T) => void) => (v: T) => { set(v); setPage(1); };
+
+  const changeSubject = (value: string) => {
+    upd(setSubject)(value);
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set('subject', value);
+    else url.searchParams.delete('subject');
+    window.history.replaceState(null, '', url);
+  };
 
   const items = (result.data?.items ?? []).filter((t) => !favoritesOnly || favorites.includes(t.id));
   const total = result.data?.total ?? 0;
@@ -88,7 +103,7 @@ function TutorListing() {
       <label className="block">
         <span className="mb-2 block font-medium text-slate-700">Предмет</span>
         <span className="relative block">
-          <select value={slug} onChange={(e) => upd(setSubject)(e.target.value)} className={selectCls}>
+          <select value={slug} onChange={(e) => changeSubject(e.target.value)} className={selectCls}>
             <option value="">Любой предмет</option>
             {subjects.data?.map((s) => <option key={s.id} value={s.slug}>{s.nameRu}</option>)}
           </select>
@@ -143,8 +158,23 @@ function TutorListing() {
           <a href="/" className="hover:text-blue-600">Главная</a><span className="px-1.5">/</span><span>Репетиторы</span>
           <span className="px-1.5">/</span><span>{subjectName ?? 'Все предметы'}</span>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-800 sm:text-3xl">Репетиторы по {subjectName ? subjectName.toLocaleLowerCase('ru') : 'всем предметам'}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800 sm:text-3xl">{subjectName ? `Репетиторы · ${subjectName}` : 'Репетиторы по всем предметам'}</h1>
         <p className="mt-1 text-sm text-slate-500">Сравнивайте цену, рейтинг и проверенные документы, затем выбирайте свободное время.</p>
+        {subjects.data && subjects.data.length > 0 && (
+          <nav aria-label="Выбор предмета" className="mt-4 flex gap-2 overflow-x-auto pb-2">
+            {[{ slug: '', nameRu: 'Все предметы' }, ...subjects.data].map((item) => (
+              <button
+                key={item.slug}
+                type="button"
+                aria-pressed={slug === item.slug}
+                onClick={() => {
+                  changeSubject(item.slug);
+                }}
+                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ${slug === item.slug ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700'}`}
+              >{item.nameRu}</button>
+            ))}
+          </nav>
+        )}
         {favNotice && <p role="status" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{favNotice}</p>}
 
         <div className="mt-6 grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, Menu, X } from 'lucide-react';
+import { Heart, House, LayoutGrid, Menu, UserRound, X } from 'lucide-react';
 import { logout, useSession } from './api';
 
 type SiteHeaderProps = {
@@ -73,6 +73,22 @@ function SiteHeader({ activePage, onFavoritesClick, favoritesActive = false, fav
           </button>
         </div>
       </div>
+
+      <nav aria-label="Быстрая навигация" className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur md:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-3">
+          {[
+            { href: '/', label: 'Главная', icon: House },
+            { href: '/tutors', label: 'Каталог', icon: LayoutGrid },
+            { href: '/account', label: 'Кабинет', icon: UserRound },
+          ].map(({ href, label, icon: Icon }) => {
+            const path = window.location.pathname;
+            const active = href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+            return <a key={href} href={href} aria-current={active ? 'page' : undefined} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium ${active ? 'bg-blue-50 text-blue-700' : 'text-slate-500'}`}>
+              <Icon size={21} />{label}
+            </a>;
+          })}
+        </div>
+      </nav>
 
       {menuOpen && (
         <nav id="mobile-navigation" aria-label="Мобильная навигация" className="border-t border-slate-100 bg-white px-5 py-3 md:hidden">
