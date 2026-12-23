@@ -1,0 +1,47 @@
+# One-command local stack (NFR-10 / test D-01):  docker compose up --build
+# Uses only example credentials; override via environment or an .env file for anything beyond local demos.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tutorgo
+      POSTGRES_PASSWORD: tutorgo
+      POSTGRES_DB: tutorgo
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tutorgo -d tutorgo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://tutorgo:tutorgo@db:5432/tutorgo
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-local-demo-access-secret-change-me-32chars}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-local-demo-webhook-secret}
+      PAYMENT_SANDBOX_ENABLED: "true"
+      CORS_ORIGIN: http://localhost:8080,http://localhost:5173
+    volumes:
+      - docs:/app/storage/documents
+    ports:
+      - "3000:3000"
+
+  web:
+    build:
+      context: ./tutor-platform
+      args:
+        VITE_API_URL: /api
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  dbdata:
+  docs:

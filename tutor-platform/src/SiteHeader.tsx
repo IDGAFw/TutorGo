@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Heart, Menu, X } from 'lucide-react';
+import { Heart, House, LayoutGrid, Menu, UserRound, X } from 'lucide-react';
+import { logout, useSession } from './api';
 
 type SiteHeaderProps = {
   activePage?: 'home' | 'tutors' | 'become-tutor';
@@ -21,6 +22,7 @@ export function BrandLogo({ className = '' }: { className?: string }) {
 
 function SiteHeader({ activePage, onFavoritesClick, favoritesActive = false, favoriteCount = 0 }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const session = useSession();
   const navClass = (page: SiteHeaderProps['activePage']) =>
     `block rounded-lg px-3 py-2 transition hover:bg-blue-50 hover:text-blue-600 md:bg-transparent md:p-0 md:hover:bg-transparent ${
       activePage === page ? 'font-semibold text-blue-600' : 'text-slate-600'
@@ -51,9 +53,14 @@ function SiteHeader({ activePage, onFavoritesClick, favoritesActive = false, fav
               <Heart className={`h-5 w-5 ${favoritesActive ? 'fill-rose-500 text-rose-500' : ''}`} />
             </button>
           )}
-          <button type="button" className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-100 sm:px-5">
-            Войти
-          </button>
+          {session ? (
+            <>
+              <a href="/account" className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-100 sm:px-5">Кабинет</a>
+              <button type="button" onClick={() => { void logout().then(() => window.location.assign('/')); }} className="hidden text-sm text-slate-500 hover:text-blue-600 sm:block">Выйти</button>
+            </>
+          ) : (
+            <a href="/login" className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-100 sm:px-5">Войти</a>
+          )}
           <button
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
@@ -66,6 +73,22 @@ function SiteHeader({ activePage, onFavoritesClick, favoritesActive = false, fav
           </button>
         </div>
       </div>
+
+      <nav aria-label="Быстрая навигация" className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur md:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-3">
+          {[
+            { href: '/', label: 'Главная', icon: House },
+            { href: '/tutors', label: 'Каталог', icon: LayoutGrid },
+            { href: '/account', label: 'Кабинет', icon: UserRound },
+          ].map(({ href, label, icon: Icon }) => {
+            const path = window.location.pathname;
+            const active = href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+            return <a key={href} href={href} aria-current={active ? 'page' : undefined} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium ${active ? 'bg-blue-50 text-blue-700' : 'text-slate-500'}`}>
+              <Icon size={21} />{label}
+            </a>;
+          })}
+        </div>
+      </nav>
 
       {menuOpen && (
         <nav id="mobile-navigation" aria-label="Мобильная навигация" className="border-t border-slate-100 bg-white px-5 py-3 md:hidden">

@@ -16,17 +16,26 @@ Supervisor: **Kamila Tanybergenova** (name supplied by the team; English transli
 
 ## Scope and development status
 
-The repository contains a frontend landing, analysis and planning documents, editable architecture diagrams with matching exports, and [five UX scenario mockups plus a mobile reference](prototype/README.md). The expected MVP covers registration, profiles and verification, filters, availability, tutor-accepted booking requests, sandbox payment and reviews. The evaluation compares discovery/request effort with a controlled contact-based baseline; a complete application is not required at this checkpoint.
+Stage: readiness assessment (December 2026). The repository now contains a **working intermediate version**: a NestJS +
+PostgreSQL REST API (`backend/`) and the React frontend (`tutor-platform/`) connected to it. Implemented: registration and
+login with revocable sessions and roles; tutor profiles, subjects, weekly availability and time off; search with filters;
+booking requests protected against double booking by a database constraint; tutor acceptance; sandbox payment through a signed
+webhook; completion, reviews, favorites, messages, notifications, payout records; verification-document upload and admin
+moderation; user deactivation with an audit log. Not implemented: FR-19 (ranking), real payments, e-mail/push notifications,
+WebSocket chat, Kazakh UI, native mobile apps and video calls.
 
-Authentication, search results, booking, payments and backend services are planned. The landing page uses sample names, ratings and statistics, and its controls do not implement these workflows. Native mobile apps, built-in video conferencing and production payments are outside the initial scope.
+Executed checks: 54 automated tests (unit, integration, concurrency), 90.6 % statement coverage, search p95 14 ms on the
+1 000-tutor / 10 000-booking dataset (sandbox machine). **Not yet verified:** the UI in a real browser, `docker compose up`,
+usability study. Details, traceability and honest limitations: [implementation status](docs/13-implementation-status.md).
 
 ## Technologies
 
-- Existing frontend: React, TypeScript, Vite, Tailwind CSS, Framer Motion and Lucide icons.
-- Proposed backend: NestJS, PostgreSQL and a REST API; WebSocket/SSE for messaging if needed.
-- Proposed local infrastructure: Docker Compose. Backend and infrastructure are not implemented yet.
+- Frontend: React, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide icons.
+- Backend: NestJS 11, PostgreSQL (plain SQL migrations through `pg`, see [ADR-0002](docs/adr/0002-sql-migrations-with-pg.md)), JWT, bcrypt, Swagger/OpenAPI.
+- Tests/CI: Jest, Supertest, embedded PostgreSQL for isolated integration tests, GitHub Actions.
+- Infrastructure: Docker Compose (db + api + nginx-served frontend).
 
-See the [technology comparison](docs/05-technology-comparison.md) and [proposed architecture decision](docs/adr/0001-technology-stack.md).
+See the [technology comparison](docs/05-technology-comparison.md) and ADRs [0001](docs/adr/0001-technology-stack.md), [0002](docs/adr/0002-sql-migrations-with-pg.md).
 
 ## Project tracking and documentation
 
@@ -45,11 +54,20 @@ See the [technology comparison](docs/05-technology-comparison.md) and [proposed 
 | [Verification plan](docs/09-verification-plan.md) | Metrics, baseline and planned tests |
 | [Project management](docs/10-project-management.md) | Proposed responsibilities, milestones and risks |
 | [Supervisor feedback](docs/11-supervisor-feedback.md) | Template for actual review feedback |
-| [Submission status](docs/12-submission-status.md) | Completed artifacts, evidence gaps and demonstration sequence |
+| [Submission status](docs/12-submission-status.md) | Pre-defense 1 snapshot (historical) |
+| [Implementation status](docs/13-implementation-status.md) | Readiness stage: what is built, tested, measured and still unverified |
+| [API reference](docs/14-api-reference.md) · [OpenAPI](docs/api/openapi.json) | Endpoints, roles, errors |
+| [Methodical guidelines compliance](docs/15-methodichka-compliance.md) | Checklist against the university guidelines (Russian) |
+| [AI usage log](docs/16-ai-usage-log.md) · [Search protocol](docs/17-literature-search-protocol.md) | Section 3.2 / 2.4 requirements (to be completed by the team) |
+| [YouTrack tasks](docs/youtrack-tasks.md) | Task texts and commit plan for the readiness stage (Russian) |
+| [Diagrams (ER, sequence, state, deployment)](docs/diagrams/README.md) | Added with the implementation |
+| [Third-party licences](docs/third-party-licenses.md) | Direct dependencies |
 
 ## Repository structure
 
+- `backend/`: NestJS API, SQL migrations, seed/load scripts, unit and integration tests.
 - `tutor-platform/`: frontend source and dependency/configuration files.
+- `thesis/`: LaTeX skeleton of the explanatory note (to be replaced by the university template).
 - `docs/`: analysis, plans, requirements, architectural decisions and evidence templates.
 - `diagrams/`: editable draw.io files; `diagrams/exports/` contains PNG exports.
 - `prototype/`: five workflow mockups and a mobile layout in SVG and PNG.
@@ -58,46 +76,27 @@ See the [technology comparison](docs/05-technology-comparison.md) and [proposed 
 
 Automated feature tests will be added with implementation. The [test catalogue](tests/README.md) and verification plan describe intended tests, not completed application results.
 
-## Run the frontend
+## Run
 
-Install Node.js compatible with the locked Vite version (for example Node 22.12+ or Node 24) and npm, then run:
-
-```sh
-cd tutor-platform
-npm ci
-npm run dev
-```
-
-Open the local URL printed by Vite. The landing loads photos from Unsplash, so those images require internet access. No environment variables are required for the current frontend.
-
-Available checks and preview:
+Everything at once (needs Docker; **not yet verified on the team's machine**):
 
 ```sh
-npm run lint
-npm run build
-npm run preview
+docker compose up --build        # web http://localhost:8080 · API http://localhost:3000 · Swagger http://localhost:3000/docs
 ```
 
-`build` runs the TypeScript compiler and Vite. There is no automated feature-test command yet.
-
-## Preparation for 24 October 2026
-
-The [submission report](docs/12-submission-status.md) distinguishes prepared artifacts from missing evidence. Sources, competitor comparison, scenario mockups, state-machine criteria and measurement conditions have been revised. Remaining work includes:
-
-- Conduct and record 3–5 real user discussions, then revise assumptions and requirements.
-- Discuss the source-review depth with the supervisor; some publications were available only as abstracts or indexed text.
-- Confirm future responsibilities and proposed priorities/deadlines in YouTrack; the supervisor is identified above.
-- Record actual supervisor feedback and address it in traceable changes.
-- Record independent team review and check access for the supervisor and committee. Merging on user instruction is not evidence of that review.
-- Use `pre-defense-1` to identify the exact submitted snapshot and provide the linked limitations report. A tag does not imply full criterion completion.
-
-## Check documentation and rebuild design assets
+Without Docker (Node 22+, PostgreSQL 15+):
 
 ```sh
-cd tools
-npm ci
-npm run check
-npm run design
+cd backend && cp .env.example .env     # set DATABASE_URL
+npm ci && npm run migrate && npm run seed && npm run start:dev      # demo accounts: admin@/student@/anna@/mikhail@/dana@tutorgo.kz, password Demo12345!
+cd ../tutor-platform && npm ci && npm run dev                       # VITE_API_URL defaults to http://localhost:3000
 ```
 
-The checker verifies local Markdown targets/anchors, requirement/test IDs, expected design files and diagram endpoints. The generator rebuilds PNG/SVG mockups and matching draw.io diagram exports. It does not implement application features or replace human evaluation.
+Checks:
+
+```sh
+cd backend && npm run lint && npm run typecheck && npm run test:cov     # integration tests start their own embedded PostgreSQL
+cd tutor-platform && npm run lint && npm run build
+```
+
+The landing no longer shows invented statistics; tutors on it come from the API. Secrets: only `.env.example` is committed.

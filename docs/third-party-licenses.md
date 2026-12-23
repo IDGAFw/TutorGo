@@ -1,0 +1,61 @@
+# Third-party dependencies and licences
+
+Direct dependencies as installed (generated from `node_modules`; regenerate after upgrades). `dep` = runtime, `dev` = build/test only.
+
+| Package | Scope | Name | Installed | Licence |
+|---|---|---|---|---|
+| backend | dep | @nestjs/common | 11.2.12 | MIT |
+| backend | dep | @nestjs/config | 4.0.4 | MIT |
+| backend | dep | @nestjs/core | 11.2.12 | MIT |
+| backend | dep | @nestjs/jwt | 11.0.2 | MIT |
+| backend | dep | @nestjs/platform-express | 11.2.12 | MIT |
+| backend | dep | @nestjs/schedule | 6.1.3 | MIT |
+| backend | dep | @nestjs/swagger | 11.4.8 | MIT |
+| backend | dep | @nestjs/throttler | 6.8.0 | MIT |
+| backend | dep | bcryptjs | 3.0.3 | BSD-3-Clause |
+| backend | dep | class-transformer | 0.5.1 | MIT |
+| backend | dep | class-validator | 0.15.1 | MIT |
+| backend | dep | dotenv | 18.0.10 | BSD-2-Clause |
+| backend | dep | helmet | 8.3.0 | MIT |
+| backend | dep | luxon | 3.7.2 | MIT |
+| backend | dep | pg | 8.23.1 | MIT |
+| backend | dep | reflect-metadata | 0.2.2 | Apache-2.0 |
+| backend | dep | rxjs | 7.8.2 | Apache-2.0 |
+| backend | dev | @eslint/js | 9.39.5 | MIT |
+| backend | dev | @nestjs/testing | 11.2.12 | MIT |
+| backend | dev | @types/express | 5.0.6 | MIT |
+| backend | dev | @types/jest | 30.0.0 | MIT |
+| backend | dev | @types/luxon | 3.7.6 | MIT |
+| backend | dev | @types/multer | 2.3.0 | MIT |
+| backend | dev | @types/node | 22.20.7 | MIT |
+| backend | dev | @types/pg | 8.23.1 | MIT |
+| backend | dev | @types/supertest | 7.2.1 | MIT |
+| backend | dev | embedded-postgres | 19.0.0-beta.20 | MIT |
+| backend | dev | eslint | 9.39.5 | MIT |
+| backend | dev | jest | 30.5.2 | MIT |
+| backend | dev | supertest | 7.3.2 | MIT |
+| backend | dev | ts-jest | 29.4.15 | MIT |
+| backend | dev | ts-node | 10.9.2 | MIT |
+| backend | dev | ts-node-dev | 2.0.0 | MIT |
+| backend | dev | typescript | 5.9.3 | Apache-2.0 |
+| backend | dev | typescript-eslint | 8.74.0 | MIT |
+| tutor-platform | dep | @tailwindcss/vite | 4.3.3 | MIT |
+| tutor-platform | dep | framer-motion | 14.3.1 | MIT |
+| tutor-platform | dep | lucide-react | 1.59.0 | ISC |
+| tutor-platform | dep | react | 19.3.1 | MIT |
+| tutor-platform | dep | react-dom | 19.3.1 | MIT |
+| tutor-platform | dev | @eslint/js | 10.0.1 | MIT |
+| tutor-platform | dev | @types/node | 24.19.2 | MIT |
+| tutor-platform | dev | @types/react | 19.3.0 | MIT |
+| tutor-platform | dev | @types/react-dom | 19.3.0 | MIT |
+| tutor-platform | dev | @vitejs/plugin-react | 6.1.2 | MIT |
+| tutor-platform | dev | autoprefixer | 10.6.1 | MIT |
+| tutor-platform | dev | eslint | 10.13.0 | MIT |
+| tutor-platform | dev | eslint-plugin-react-hooks | 7.1.1 | MIT |
+| tutor-platform | dev | eslint-plugin-react-refresh | 0.5.7 | MIT |
+| tutor-platform | dev | globals | 17.13.0 | MIT |
+| tutor-platform | dev | postcss | 8.5.31 | MIT |
+| tutor-platform | dev | tailwindcss | 4.3.3 | MIT |
+| tutor-platform | dev | typescript | 6.0.3 | Apache-2.0 |
+| tutor-platform | dev | typescript-eslint | 8.71.2 | MIT |
+| tutor-platform | dev | vite | 8.3.4 | MIT |
