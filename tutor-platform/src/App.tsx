@@ -9,8 +9,13 @@ import TutorListing from './TutorListing';
 import TutorPages from './TutorPages';
 import TutorSignup from './TutorSignup';
 import SiteHeader, { BrandLogo } from './SiteHeader';
+import AuthPage from './AuthPage';
+import Account from './Account';
+import { money, useApi, type TutorCard } from './api';
+import { Avatar } from './ui';
 
 const App: React.FC = () => {
+  const top = useApi<{ items: TutorCard[] }>('/tutors?pageSize=3');
   const currentPath = window.location.pathname.replace(/\/+$/, '');
   if (currentPath.startsWith('/booking/')) {
     return <TutorPages />;
@@ -18,6 +23,9 @@ const App: React.FC = () => {
   if (currentPath.startsWith('/tutors/')) {
     return <TutorPages />;
   }
+  if (currentPath === '/login') return <AuthPage mode="login" />;
+  if (currentPath === '/register') return <AuthPage mode="register" />;
+  if (currentPath === '/account') return <Account />;
   if (currentPath === '/become-tutor') {
     return <TutorSignup />;
   }
@@ -59,7 +67,7 @@ const App: React.FC = () => {
 
           <motion.div variants={fadeUpScroll} className="flex items-center gap-3 text-sm text-gray-600 mb-10">
             <CheckCircle2 className="w-6 h-6 text-green-500 flex-shrink-0" />
-            <span><strong className="text-gray-900">12 000+ учеников уже нашли своего</strong><br/><span className="text-gray-400">Проверенные преподаватели. Настоящие отзывы.</span></span>
+            <span><strong className="text-gray-900">Репетиторы с проверкой документов</strong><br/><span className="text-gray-400">Отзывы оставляют только ученики, прошедшие занятие.</span></span>
           </motion.div>
 
           {/* Строка поиска */}
@@ -120,21 +128,21 @@ const App: React.FC = () => {
       <motion.section id="how-it-works" className="max-w-7xl mx-auto px-8 py-16" initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerScroll}>
         <div className="flex justify-between items-end mb-8">
           <motion.h2 variants={fadeUpScroll} className="text-3xl font-extrabold text-gray-900">Что будем изучать?</motion.h2>
-          <motion.a variants={fadeUpScroll} href="#" className="text-blue-600 font-medium text-sm flex items-center gap-1 hover:gap-2 transition-all">Все 30+ предметов <ArrowRight className="w-4 h-4" /></motion.a>
+          <motion.a variants={fadeUpScroll} href="/tutors" className="text-blue-600 font-medium text-sm flex items-center gap-1 hover:gap-2 transition-all">Все предметы <ArrowRight className="w-4 h-4" /></motion.a>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {[
-            { title: "Математика", count: "1 240 репетиторов", icon: <Sigma className="w-6 h-6 text-blue-600" />, bg: "bg-blue-50" },
-            { title: "Английский язык", count: "980 репетиторов", icon: <Globe className="w-6 h-6 text-orange-500" />, bg: "bg-orange-50" },
-            { title: "Казахский язык", count: "850 репетиторов", icon: <BookText className="w-6 h-6 text-green-600" />, bg: "bg-green-50" },
-            { title: "Физика", count: "540 репетиторов", icon: <Atom className="w-6 h-6 text-purple-600" />, bg: "bg-purple-50" }
+            { title: "Математика", slug: "math", icon: <Sigma className="w-6 h-6 text-blue-600" />, bg: "bg-blue-50" },
+            { title: "Английский язык", slug: "english", icon: <Globe className="w-6 h-6 text-orange-500" />, bg: "bg-orange-50" },
+            { title: "Казахский язык", slug: "kazakh", icon: <BookText className="w-6 h-6 text-green-600" />, bg: "bg-green-50" },
+            { title: "Физика", slug: "physics", icon: <Atom className="w-6 h-6 text-purple-600" />, bg: "bg-purple-50" }
           ].map((subj, i) => (
-            <motion.div key={i} variants={fadeUpScroll} className={`${subj.bg} rounded-2xl p-6 cursor-pointer hover:-translate-y-1 transition-transform border border-transparent hover:border-white hover:shadow-lg`}>
+            <motion.a key={i} href={`/tutors?subject=${subj.slug}`} variants={fadeUpScroll} className={`${subj.bg} block rounded-2xl p-6 cursor-pointer hover:-translate-y-1 transition-transform border border-transparent hover:border-white hover:shadow-lg`}>
               <div className="mb-8">{subj.icon}</div>
               <h3 className="font-bold text-gray-900 mb-1">{subj.title}</h3>
-              <p className="text-xs text-gray-500">{subj.count}</p>
-            </motion.div>
+              <p className="text-xs text-gray-500">Найти репетитора</p>
+            </motion.a>
           ))}
         </div>
       </motion.section>
@@ -147,39 +155,37 @@ const App: React.FC = () => {
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            { name: "Айгерим Касымова", exp: "Математика • Опыт 8 лет", rating: "4,9", reviews: "48 отзывов", desc: "Объясняю сложное простыми словами. Помогаю поднять баллы ЕНТ и поступить на грант.", price: "8 000 ₸", img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop" },
-            { name: "Данияр Беков", exp: "Физика и Математика • Опыт 6 лет", rating: "5,0", reviews: "32 отзыва", desc: "Подготовка к ЕНТ, НИШ и РФМШ. Учимся логически мыслить, а не зазубривать формулы.", price: "10 000 ₸", img: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop" },
-            { name: "Асель Жумагулова", exp: "Английский язык • Опыт 12 лет", rating: "4,9", reviews: "61 отзыв", desc: "IELTS, разговорная практика и подготовка к экзаменам. Спокойные занятия в комфортном темпе.", price: "7 500 ₸", img: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop" }
-          ].map((tutor, i) => (
-            <motion.div key={i} variants={fadeUpScroll} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-xl transition-shadow flex flex-col justify-between">
+          {top.data?.items.map((tutor) => (
+            <motion.div key={tutor.id} variants={fadeUpScroll} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-xl transition-shadow flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-4 mb-4">
-                  <img src={tutor.img} alt={tutor.name} className="w-14 h-14 rounded-full object-cover" />
+                  <Avatar name={tutor.fullName} size="h-14 w-14 text-base" />
                   <div>
-                    <h3 className="font-bold text-gray-900 text-sm">{tutor.name}</h3>
-                    <p className="text-[11px] text-gray-500 mb-1">{tutor.exp}</p>
+                    <h3 className="font-bold text-gray-900 text-sm">{tutor.fullName}</h3>
+                    <p className="text-[11px] text-gray-500 mb-1">{tutor.subjects.map((x) => x.nameRu).filter((v, k, arr) => arr.indexOf(v) === k).join(', ')} • Опыт {tutor.experienceYears} лет</p>
                     <div className="flex items-center gap-1 text-[11px] font-medium text-gray-600">
                       <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
-                      <span className="text-gray-900 font-bold">{tutor.rating}</span>
-                      <span className="text-gray-400">{tutor.reviews}</span>
+                      <span className="text-gray-900 font-bold">{tutor.reviewCount ? tutor.rating.toFixed(1).replace('.', ',') : 'Нет оценок'}</span>
+                      {tutor.reviewCount > 0 && <span className="text-gray-400">{tutor.reviewCount} отзывов</span>}
                     </div>
                   </div>
                 </div>
-                <p className="text-xs text-gray-600 leading-relaxed mb-6">{tutor.desc}</p>
+                <p className="text-xs text-gray-600 leading-relaxed mb-6 line-clamp-3">{tutor.bio}</p>
               </div>
-              
+
               <div className="flex items-center justify-between pt-4 border-t border-gray-50 mt-auto">
                 <div>
-                  <p className="font-bold text-gray-900">{tutor.price}</p>
+                  <p className="font-bold text-gray-900">{money(tutor.price)}</p>
                   <p className="text-[10px] text-gray-400">за 60 минут</p>
                 </div>
-                <button className="bg-blue-50 text-blue-600 px-4 py-2 rounded-lg text-xs font-semibold hover:bg-blue-600 hover:text-white transition-colors">
+                <a href={`/tutors/${tutor.id}`} className="bg-blue-50 text-blue-600 px-4 py-2 rounded-lg text-xs font-semibold hover:bg-blue-600 hover:text-white transition-colors">
                   Подробнее
-                </button>
+                </a>
               </div>
             </motion.div>
           ))}
+          {top.data?.items.length === 0 && <p className="text-sm text-gray-400 md:col-span-3">Репетиторы появятся здесь после регистрации и заполнения профилей.</p>}
+          {top.error && <p className="text-sm text-gray-400 md:col-span-3">Каталог временно недоступен.</p>}
         </div>
       </motion.section>
 

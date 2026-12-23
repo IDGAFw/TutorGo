@@ -1,13 +1,25 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, Check, GraduationCap, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, GraduationCap, ShieldCheck, Users } from 'lucide-react';
+import { register } from './api';
 import SiteHeader, { BrandLogo } from './SiteHeader';
+import { ErrorNote } from './ui';
 
 function TutorSignup() {
-  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitted(true);
+    const f = new FormData(event.currentTarget);
+    setBusy(true);
+    setError(undefined);
+    try {
+      await register({ email: String(f.get('email')), password: String(f.get('password')), fullName: String(f.get('name')), role: 'tutor' });
+      window.location.assign('/account'); // the account page guides the tutor through profile, subjects, schedule and documents
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
   };
 
   return (
@@ -50,65 +62,31 @@ function TutorSignup() {
           </section>
 
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-            {submitted ? (
-              <div className="py-8 text-center">
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><Check className="h-7 w-7" /></span>
-                <h2 className="mt-5 text-xl font-bold">Анкета заполнена</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-500">
-                  Это демонстрационный сайт: данные не отправлялись и не сохранялись. Для приёма анкет нужно подключить сервер.
-                </p>
-                <button type="button" onClick={() => setSubmitted(false)} className="mt-5 text-sm font-semibold text-blue-600 hover:underline">Заполнить ещё раз</button>
-              </div>
-            ) : (
-              <>
-                <h2 className="text-xl font-bold">Расскажите о себе</h2>
-                <p className="mt-1 text-sm text-slate-500">Первый шаг к профилю преподавателя</p>
-                <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-                  <label className="block text-xs font-medium text-slate-600">
-                    Имя и фамилия
-                    <input required name="name" autoComplete="name" placeholder="Как к вам обращаться" className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none transition focus:border-blue-500" />
-                  </label>
-                  <label className="block text-xs font-medium text-slate-600">
-                    Электронная почта
-                    <input required name="email" type="email" autoComplete="email" placeholder="you@example.com" className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none transition focus:border-blue-500" />
-                  </label>
-                  <label className="block text-xs font-medium text-slate-600">
-                    Телефон
-                    <input required name="phone" type="tel" autoComplete="tel" placeholder="+7 (___) ___-__-__" className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none transition focus:border-blue-500" />
-                  </label>
-                  <div className="grid grid-cols-2 gap-3">
-                    <label className="block text-xs font-medium text-slate-600">
-                      Предмет
-                      <select required name="subject" defaultValue="" className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-blue-500">
-                        <option value="" disabled>Выберите</option>
-                        <option>Математика</option>
-                        <option>Английский язык</option>
-                        <option>Физика</option>
-                        <option>Другое</option>
-                      </select>
-                    </label>
-                    <label className="block text-xs font-medium text-slate-600">
-                      Опыт, лет
-                      <input required name="experience" type="number" min="0" max="60" defaultValue="1" className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-blue-500" />
-                    </label>
-                  </div>
-                  <label className="block text-xs font-medium text-slate-600">
-                    Коротко о вашем опыте
-                    <textarea required name="about" rows={3} placeholder="Кого и чему вы преподаёте?" className="mt-1.5 w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-blue-500" />
-                  </label>
-                  <label className="flex items-start gap-2 text-xs leading-5 text-slate-500">
-                    <input required type="checkbox" className="mt-1 accent-blue-600" />
-                    Я согласен(на) на обработку данных для создания профиля преподавателя.
-                  </label>
-                  <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
-                    Продолжить <ArrowRight className="h-4 w-4" />
-                  </button>
-                  <p className="text-center text-[11px] leading-5 text-slate-400">
-                    Пока анкета не отправляется на сервер и доступна только для демонстрации интерфейса.
-                  </p>
-                </form>
-              </>
-            )}
+            <h2 className="text-xl font-bold">Создайте аккаунт репетитора</h2>
+            <p className="mt-1 text-sm text-slate-500">Профиль, предметы, расписание и документы вы заполните в кабинете.</p>
+            <form onSubmit={(e) => void handleSubmit(e)} className="mt-5 space-y-4">
+              <label className="block text-xs font-medium text-slate-600">
+                Имя и фамилия
+                <input required minLength={2} name="name" autoComplete="name" placeholder="Как к вам обращаться" className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none transition focus:border-blue-500" />
+              </label>
+              <label className="block text-xs font-medium text-slate-600">
+                Электронная почта
+                <input required name="email" type="email" autoComplete="email" placeholder="you@example.com" className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none transition focus:border-blue-500" />
+              </label>
+              <label className="block text-xs font-medium text-slate-600">
+                Пароль (не короче 8 символов)
+                <input required minLength={8} name="password" type="password" autoComplete="new-password" className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none transition focus:border-blue-500" />
+              </label>
+              <label className="flex items-start gap-2 text-xs leading-5 text-slate-500">
+                <input required type="checkbox" className="mt-1 accent-blue-600" />
+                Я согласен(на) на обработку данных для создания профиля преподавателя.
+              </label>
+              <ErrorNote message={error} />
+              <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50">
+                Создать аккаунт <ArrowRight className="h-4 w-4" />
+              </button>
+              <p className="text-center text-xs text-slate-500">Уже есть аккаунт? <a href="/login" className="text-blue-600 hover:underline">Войти</a></p>
+            </form>
           </section>
         </div>
       </main>
