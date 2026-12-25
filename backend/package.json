@@ -15,7 +15,8 @@
     "test:e2e": "jest --selectProjects e2e --runInBand",
     "test:cov": "jest --selectProjects unit --selectProjects e2e --runInBand --coverage",
     "load:p01": "ts-node tools/p01-load.ts",
-    "openapi": "ts-node src/openapi-cli.ts"
+    "openapi": "ts-node src/openapi-cli.ts",
+    "test:poc-db": "node --test test/poc-db.test.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.12",
